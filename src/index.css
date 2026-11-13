@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --studeo-canvas: #f8fafc;
+  --studeo-surface: #ffffff;
+  --studeo-surface-muted: #f1f5f9;
+  --studeo-border: #e2e8f0;
+
+  --studeo-accent: #2563eb;
+  --studeo-accent-hover: #1d4ed8;
+  --studeo-accent-soft: rgba(37, 99, 235, 0.1);
+  --studeo-accent-text: #1d4ed8;
+}
+
+:root[data-theme="light-lavender"] {
+  --studeo-canvas: #f3efff;
+  --studeo-surface: #fbf9ff;
+  --studeo-surface-muted: #ebe4ff;
+  --studeo-border: #ddd4fe;
+}
+
+:root.dark {
+  --studeo-canvas: #020617;
+  --studeo-surface: #0f172a;
+  --studeo-surface-muted: #1e293b;
+  --studeo-border: #1e293b;
+}
+
+:root.dark[data-theme="dark-violet"] {
+  --studeo-canvas: #120b24;
+  --studeo-surface: #1b1236;
+  --studeo-surface-muted: #271b4d;
+  --studeo-border: #372866;
+}
+
+:root[data-accent="emerald"] {
+  --studeo-accent: #059669;
+  --studeo-accent-hover: #047857;
+  --studeo-accent-soft: rgba(5, 150, 105, 0.1);
+  --studeo-accent-text: #047857;
+}
+
+:root[data-accent="amber"] {
+  --studeo-accent: #d97706;
+  --studeo-accent-hover: #b45309;
+  --studeo-accent-soft: rgba(217, 119, 6, 0.12);
+  --studeo-accent-text: #b45309;
+}
+
+:root[data-accent="slate"] {
+  --studeo-accent: #334155;
+  --studeo-accent-hover: #1e293b;
+  --studeo-accent-soft: rgba(51, 65, 85, 0.12);
+  --studeo-accent-text: #334155;
+}
+
+.dark[data-accent="cobalt"],
+.dark:not([data-accent]) {
+  --studeo-accent: #6366f1;
+  --studeo-accent-hover: #4f46e5;
+  --studeo-accent-soft: rgba(99, 102, 241, 0.18);
+  --studeo-accent-text: #a5b4fc;
+}
+
+.dark[data-accent="emerald"] {
+  --studeo-accent: #10b981;
+  --studeo-accent-hover: #059669;
+  --studeo-accent-soft: rgba(16, 185, 129, 0.16);
+  --studeo-accent-text: #34d399;
+}
+
+.dark[data-accent="amber"] {
+  --studeo-accent: #f59e0b;
+  --studeo-accent-hover: #d97706;
+  --studeo-accent-soft: rgba(245, 158, 11, 0.16);
+  --studeo-accent-text: #fbbf24;
+}
+
+.dark[data-accent="slate"] {
+  --studeo-accent: #64748b;
+  --studeo-accent-hover: #475569;
+  --studeo-accent-soft: rgba(148, 163, 184, 0.16);
+  --studeo-accent-text: #cbd5e1;
+}
+
+@layer base {
+  body {
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--studeo-canvas);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.studeo-canvas {
+  background-color: var(--studeo-canvas);
+}
+.studeo-surface {
+  background-color: var(--studeo-surface);
+}
+.studeo-surface-muted {
+  background-color: var(--studeo-surface-muted);
+}
+.studeo-border {
+  border-color: var(--studeo-border);
+}
+
+.accent-bg {
+  background-color: var(--studeo-accent);
+}
+.accent-bg:hover {
+  background-color: var(--studeo-accent-hover);
+}
+.accent-soft {
+  background-color: var(--studeo-accent-soft);
+}
+.accent-text {
+  color: var(--studeo-accent-text);
+}
+.accent-border {
+  border-color: var(--studeo-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,376 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAvatarId(avatarId) {
+      return avatarId in ['pen', 'highlighter', 'mug', 'calculator', 'book'];
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'alias', 'avatarId', 'motto', 'theme', 'accent', 'density',
+        'notificationsEnabled', 'soundEnabled', 'defaultReminderMinutes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'alias', 'avatarId', 'motto', 'theme', 'accent', 'density',
+        'notificationsEnabled', 'soundEnabled', 'defaultReminderMinutes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && data.uid == userId && isValidId(data.uid)
+      && data.alias is string && data.alias.size() >= 2 && data.alias.size() <= 32
+      && isValidAvatarId(data.avatarId)
+      && data.motto is string && data.motto.size() <= 140
+      && data.theme in ['light', 'dark', 'light-lavender', 'dark-violet']
+      && data.accent in ['cobalt', 'emerald', 'amber', 'slate']
+      && data.density in ['comfortable', 'compact']
+      && data.notificationsEnabled is bool
+      && data.soundEnabled is bool
+      && data.defaultReminderMinutes is int && data.defaultReminderMinutes >= 5 && data.defaultReminderMinutes <= 10080
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCalendarEvent(data, userId, eventId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'title', 'date', 'time', 'kind', 'course',
+        'notes', 'reminderMinutes', 'completed', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'title', 'date', 'time', 'kind', 'course',
+        'notes', 'reminderMinutes', 'completed', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == eventId && isValidId(data.id)
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.time is string && data.time.size() == 5 && data.time.matches('^\\d{2}:\\d{2}$')
+      && data.kind in ['deadline', 'activity', 'exam', 'study']
+      && data.course is string && data.course.size() <= 60
+      && data.notes is string && data.notes.size() <= 1000
+      && data.reminderMinutes is int && data.reminderMinutes >= 5 && data.reminderMinutes <= 10080
+      && data.completed is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTodoItem(data, userId, todoId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'title', 'completed', 'priority',
+        'category', 'dueLabel', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'title', 'completed', 'priority',
+        'category', 'dueLabel', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == todoId && isValidId(data.id)
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.completed is bool
+      && data.priority in ['high', 'medium', 'low']
+      && data.category is string && data.category.size() <= 60
+      && data.dueLabel is string && data.dueLabel.size() <= 60
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidNoteDocument(data, userId, noteId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'title', 'content', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'title', 'content', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == noteId && isValidId(data.id)
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.title is string && data.title.size() <= 120
+      && data.content is string && data.content.size() <= 20000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidUserVote(data, userId, targetId) {
+      return data.keys().hasAll(['id', 'userId', 'direction', 'updatedAt'])
+      && data.keys().hasOnly(['id', 'userId', 'direction', 'updatedAt'])
+      && data.id is string && data.id == targetId && isValidId(data.id)
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.direction in [1, -1]
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedPostRef(data, userId, postId) {
+      return data.keys().hasAll(['id', 'userId', 'createdAt'])
+      && data.keys().hasOnly(['id', 'userId', 'createdAt'])
+      && data.id is string && data.id == postId && isValidId(data.id)
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidCommunityPost(data, postId) {
+      return data.keys().hasAll([
+        'id', 'authorId', 'authorAlias', 'authorAvatarId', 'topic',
+        'title', 'body', 'score', 'commentCount', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'authorId', 'authorAlias', 'authorAvatarId', 'topic',
+        'title', 'body', 'score', 'commentCount', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == postId && isValidId(data.id)
+      && data.authorId is string && isValidId(data.authorId)
+      && data.authorAlias is string && data.authorAlias.size() >= 2 && data.authorAlias.size() <= 32
+      && isValidAvatarId(data.authorAvatarId)
+      && data.topic in ['Ask StuDeo', 'Study Tips', 'Experiences', 'Motivation', 'Resources']
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+      && data.body is string && data.body.size() >= 1 && data.body.size() <= 4000
+      && data.score is int
+      && data.commentCount is int && data.commentCount >= 0
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityComment(data, postId, commentId) {
+      return data.keys().hasAll([
+        'id', 'postId', 'parentCommentId', 'authorId', 'authorAlias',
+        'authorAvatarId', 'body', 'score', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'postId', 'parentCommentId', 'authorId', 'authorAlias',
+        'authorAvatarId', 'body', 'score', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == commentId && isValidId(data.id)
+      && data.postId is string && data.postId == postId && isValidId(data.postId)
+      && data.parentCommentId is string && data.parentCommentId.size() <= 128
+      && data.authorId is string && isValidId(data.authorId)
+      && data.authorAlias is string && data.authorAlias.size() >= 2 && data.authorAlias.size() <= 32
+      && isValidAvatarId(data.authorAvatarId)
+      && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+      && data.score is int
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && (!('uid' in existing()) || incoming().uid == existing().uid)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'alias', 'avatarId', 'motto', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'theme', 'accent', 'density', 'notificationsEnabled', 'soundEnabled', 'defaultReminderMinutes', 'updatedAt'
+          ])
+          || (
+            !('alias' in existing())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'handle', 'major', 'year', 'bio', 'avatarUrl',
+              'alias', 'avatarId', 'motto',
+              'theme', 'accent', 'density',
+              'notificationsEnabled', 'soundEnabled', 'defaultReminderMinutes',
+              'createdAt', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+
+      match /events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(eventId)
+          && isValidCalendarEvent(incoming(), userId, eventId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(eventId)
+          && isValidCalendarEvent(incoming(), userId, eventId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'date', 'time', 'kind', 'course', 'notes', 'reminderMinutes', 'completed', 'updatedAt'
+            ])
+          );
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /todos/{todoId} {
+        allow get: if isOwner(userId) && isValidId(todoId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(todoId)
+          && isValidTodoItem(incoming(), userId, todoId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(todoId)
+          && isValidTodoItem(incoming(), userId, todoId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'completed', 'priority', 'category', 'dueLabel', 'updatedAt'
+            ])
+          );
+        allow delete: if isOwner(userId) && isValidId(todoId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(noteId)
+          && isValidNoteDocument(incoming(), userId, noteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(noteId)
+          && isValidNoteDocument(incoming(), userId, noteId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /postVotes/{targetId} {
+        allow get: if isOwner(userId) && isValidId(targetId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update: if isOwner(userId)
+          && isValidId(targetId)
+          && isValidUserVote(incoming(), userId, targetId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isOwner(userId) && isValidId(targetId);
+      }
+
+      match /savedPosts/{postId} {
+        allow get: if isOwner(userId) && isValidId(postId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(postId)
+          && isValidSavedPostRef(incoming(), userId, postId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isOwner(userId) && isValidId(postId);
+      }
+    }
+
+    match /posts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId);
+      allow list: if isSignedIn() && resource.data.topic in ['Ask StuDeo', 'Study Tips', 'Experiences', 'Motivation', 'Resources'];
+      allow create: if isSignedIn()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming(), postId)
+        && incoming().authorId == request.auth.uid
+        && incoming().score == 1
+        && incoming().commentCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isSignedIn()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming(), postId)
+        && incoming().id == existing().id
+        && incoming().authorId == existing().authorId
+        && incoming().authorAlias == existing().authorAlias
+        && incoming().authorAvatarId == existing().authorAvatarId
+        && incoming().topic == existing().topic
+        && incoming().title == existing().title
+        && incoming().body == existing().body
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['score', 'updatedAt'])
+            && incoming().score - existing().score >= -2
+            && incoming().score - existing().score <= 2)
+          || (incoming().diff(existing()).affectedKeys().hasOnly(['commentCount', 'updatedAt'])
+            && incoming().commentCount == existing().commentCount + 1)
+        );
+      allow delete: if isSignedIn()
+        && isValidId(postId)
+        && existing().authorId == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(commentId);
+        allow list: if isSignedIn() && resource.data.postId == postId;
+        allow create: if isSignedIn()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && isValidCommunityComment(incoming(), postId, commentId)
+          && incoming().authorId == request.auth.uid
+          && incoming().score == 1
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && exists(/databases/$(database)/documents/posts/$(postId));
+        allow update: if isSignedIn()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && isValidCommunityComment(incoming(), postId, commentId)
+          && incoming().id == existing().id
+          && incoming().postId == existing().postId
+          && incoming().parentCommentId == existing().parentCommentId
+          && incoming().authorId == existing().authorId
+          && incoming().authorAlias == existing().authorAlias
+          && incoming().authorAvatarId == existing().authorAvatarId
+          && incoming().body == existing().body
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && incoming().diff(existing()).affectedKeys().hasOnly(['score', 'updatedAt'])
+          && incoming().score - existing().score >= -2
+          && incoming().score - existing().score <= 2;
+        allow delete: if isSignedIn()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && existing().authorId == request.auth.uid;
+      }
+    }
+  }
+}

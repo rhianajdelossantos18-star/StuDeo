@@ -1,0 +1,6 @@
+{
+  "name": "StuDeo",
+  "description": "StuDeo is an all-in-one student productivity and peer community workspace featuring a deadline-tracking calendar with notifications, a to-do notepad, selectable profiles, customizable light/dark settings, and a Reddit-style student community.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
