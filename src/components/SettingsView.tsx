@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Bell, BellOff, Check, Moon, Sun, Trash2, Volume2 } from 'lucide-react';
 import type {
-  AccentPalette,
   AppSettings,
   LayoutDensity,
   ThemeMode,
@@ -54,13 +53,6 @@ const BACKGROUND_THEMES: {
     swatchBorder: '#334155',
     isDark: true,
   },
-];
-
-const ACCENTS: { id: AccentPalette; label: string; swatch: string }[] = [
-  { id: 'cobalt', label: 'Cobalt Blue', swatch: '#2563eb' },
-  { id: 'emerald', label: 'Forest Green', swatch: '#059669' },
-  { id: 'amber', label: 'Warm Amber', swatch: '#d97706' },
-  { id: 'slate', label: 'Graphite Slate', swatch: '#334155' },
 ];
 
 export function SettingsView({
@@ -141,41 +133,6 @@ export function SettingsView({
                     </div>
                   </div>
                   {selected && <Check className="h-4 w-4 accent-text shrink-0 mt-0.5" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Accent Color */}
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Accent Color
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Applied to primary buttons, active calendar indicators, and highlights.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {ACCENTS.map((item) => {
-              const selected = settings.accent === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onUpdateSettings({ accent: item.id })}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
-                    selected
-                      ? 'accent-border studeo-surface-muted text-slate-900 dark:text-slate-100'
-                      : 'studeo-border text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  <span
-                    className="h-3 w-3 rounded-full shrink-0"
-                    style={{ backgroundColor: item.swatch }}
-                  />
-                  <span>{item.label}</span>
                 </button>
               );
             })}
