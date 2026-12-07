@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Bell, BellOff, Check, Moon, Sun, Trash2, Volume2 } from 'lucide-react';
+import { Bell, BellOff, Check, Moon, Sun, Trash2 } from 'lucide-react';
 import type {
   AppSettings,
-  LayoutDensity,
   ThemeMode,
 } from '../types/studeo.ts';
 
@@ -37,22 +36,6 @@ const BACKGROUND_THEMES: {
     swatchBorder: '#5b21b6',
     isDark: true,
   },
-  {
-    id: 'light',
-    title: 'Light - Classic',
-    desc: 'Crisp off-white canvas with high-contrast slate ink',
-    swatchBg: '#f8fafc',
-    swatchBorder: '#cbd5e1',
-    isDark: false,
-  },
-  {
-    id: 'dark',
-    title: 'Dark - Slate',
-    desc: 'Neutral deep slate surfaces with low-glare contrast',
-    swatchBg: '#020617',
-    swatchBorder: '#334155',
-    isDark: true,
-  },
 ];
 
 export function SettingsView({
@@ -80,9 +63,6 @@ export function SettingsView({
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Workspace Settings
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Customize StuDeo’s background theme, accent color, and calendar notifications.
-        </p>
       </div>
 
       {/* Background & Appearance Section */}
@@ -91,9 +71,6 @@ export function SettingsView({
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Background Color Theme
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Choose Light - Lavender, Dark - Violet, or classic Light and Dark backgrounds.
-          </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
             {BACKGROUND_THEMES.map((option) => {
@@ -136,34 +113,6 @@ export function SettingsView({
                 </button>
               );
             })}
-          </div>
-        </div>
-
-        {/* Layout Density */}
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Interface Density
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Choose comfortable breathing room or compact high-density spacing.
-            </p>
-          </div>
-          <div className="flex items-center gap-1 p-1 studeo-surface-muted rounded-lg border studeo-border self-start sm:self-auto">
-            {(['comfortable', 'compact'] as LayoutDensity[]).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => onUpdateSettings({ density: mode })}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap ${
-                  settings.density === mode
-                    ? 'studeo-surface text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
           </div>
         </div>
       </section>
@@ -213,85 +162,6 @@ export function SettingsView({
               }`}
             />
           </button>
-        </div>
-
-        <div className="p-5 flex items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg studeo-surface-muted text-slate-700 dark:text-slate-200">
-              <Volume2 className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Gentle Alert Chime
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Play a quiet chime when an active deadline notification fires.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.soundEnabled}
-            disabled={!settings.notificationsEnabled}
-            aria-label="Toggle notification sound"
-            onClick={() =>
-              onUpdateSettings({ soundEnabled: !settings.soundEnabled })
-            }
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-              settings.soundEnabled && settings.notificationsEnabled
-                ? 'accent-bg'
-                : 'bg-slate-300 dark:bg-slate-700'
-            }`}
-          >
-            <span
-              className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
-                settings.soundEnabled && settings.notificationsEnabled
-                  ? 'translate-x-5'
-                  : 'translate-x-0'
-              }`}
-            />
-          </button>
-        </div>
-
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Default Reminder Lead Time
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Pre-selected alert timing when creating new calendar items.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <select
-              aria-label="Default reminder lead time"
-              value={settings.defaultReminderMinutes}
-              onChange={(e) =>
-                onUpdateSettings({
-                  defaultReminderMinutes: Number(e.target.value),
-                })
-              }
-              className="px-3 py-2 text-xs rounded-lg border studeo-border studeo-surface text-slate-900 dark:text-slate-100"
-            >
-              <option value={15}>15 minutes prior</option>
-              <option value={30}>30 minutes prior</option>
-              <option value={60}>1 hour prior</option>
-              <option value={120}>2 hours prior</option>
-              <option value={1440}>1 day prior</option>
-            </select>
-
-            <button
-              type="button"
-              disabled={!settings.notificationsEnabled}
-              onClick={onTriggerTestNotification}
-              className="px-3.5 py-2 text-xs font-medium rounded-lg border studeo-border text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
-            >
-              Send Test Alert
-            </button>
-          </div>
         </div>
       </section>
 

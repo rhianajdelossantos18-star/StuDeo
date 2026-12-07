@@ -115,9 +115,6 @@ export function AccountView({
                     alt={choice.label}
                     className="h-16 w-16 rounded-lg object-cover"
                   />
-                  <span className="text-[11px] font-medium text-slate-700 truncate w-full text-center">
-                    {choice.label}
-                  </span>
                   {selected && (
                     <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full accent-bg text-white flex items-center justify-center">
                       <Check className="h-3 w-3" />

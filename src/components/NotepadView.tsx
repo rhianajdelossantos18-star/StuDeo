@@ -138,9 +138,6 @@ export function NotepadView({
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Notepad &amp; To-Do Lists
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Capture actionable tasks alongside your personal study scratchpad.
-          </p>
         </div>
 
         <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
@@ -199,7 +196,6 @@ export function NotepadView({
                 maxLength={200}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="Write a to-do item (e.g., Finish calculus problem set 4)..."
                 className="flex-1 px-3.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30"
               />
               <button
@@ -226,10 +222,10 @@ export function NotepadView({
               <input
                 type="text"
                 maxLength={60}
-                aria-label="Course or category"
+                aria-label="Subject"
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                placeholder="Course / Tag"
+                placeholder="Subject"
                 className="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300"
               />
               <input
@@ -345,8 +341,7 @@ export function NotepadView({
                 scheduleNoteSave(noteTitle, val);
               }}
               rows={14}
-              placeholder="Write rough lecture notes, outlines, formulas, or daily checklists here..."
-              className="w-full resize-y min-h-[300px] bg-transparent text-sm leading-relaxed text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none"
+              className="w-full resize-y min-h-[300px] bg-transparent text-sm leading-relaxed text-slate-800 dark:text-slate-200 focus:outline-none"
             />
           </div>
 
