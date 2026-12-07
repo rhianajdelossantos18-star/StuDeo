@@ -1,13 +1,48 @@
-import { GoogleAuthProvider, signInWithPopup, type Auth } from 'firebase/auth';
+name: Deploy
 
-export async function signInWithGooglePopup(auth: Auth) {
-  const provider = new GoogleAuthProvider();
-  try {
-    return await signInWithPopup(auth, provider);
-  } catch (err: any) {
-    if (err?.code === 'auth/popup-closed-by-user') {
-      return null;
-    }
-    throw err;
-  }
-}
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Verify build output
+        run: |
+          if [ ! -f dist/index.html ]; then
+            echo "dist/index.html is missing. Build output is in the wrong place."
+            ls -la
+            exit 1
+          fi
+          ls -la dist
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - uses: actions/deploy-pages@v4
+        id: deployment
