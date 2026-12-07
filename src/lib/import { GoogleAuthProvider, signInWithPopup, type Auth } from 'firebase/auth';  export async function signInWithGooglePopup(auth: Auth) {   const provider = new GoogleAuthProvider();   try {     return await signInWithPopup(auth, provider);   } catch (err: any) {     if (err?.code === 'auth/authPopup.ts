@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, signInWithPopup, type Auth } from 'firebase/auth';
+import { GoogleAuthProvider, await signInWithGooglePopup(auth);, type Auth } from 'firebase/auth';
 
 export async function signInWithGooglePopup(auth: Auth) {
   const provider = new GoogleAuthProvider();
